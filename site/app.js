@@ -36,6 +36,17 @@ video.addEventListener("seeked", () => {
   if (Math.abs(targetTime - video.currentTime) >= 1 / 30) scheduleVideoSeek();
 });
 
+function scheduleVideoSeek() {
+  if (!duration || videoFrame) return;
+  videoFrame = requestAnimationFrame(updateVideo);
+}
+
+function updateVideo() {
+  videoFrame = 0;
+  if (!duration || video.readyState < 2 || video.seeking) return;
+  if (Math.abs(targetTime - video.currentTime) >= 1 / 30) video.currentTime = targetTime;
+}
+
 if (!prefersReducedMotion) {
   window.setInterval(() => {
     rotatingText.classList.add("is-changing");
@@ -66,11 +77,6 @@ function update() {
   navLinks.forEach((link) => link.classList.toggle("active", link.getAttribute("href") === "#" + active.id));
 }
 
-function scheduleVideoSeek() {
-  if (!duration || videoFrame) return;
-  videoFrame = requestAnimationFrame(updateVideo);
-}
-
 function updateScrollDirection() {
   const currentScrollY = scrollY;
   if (currentScrollY < previousScrollY) {
@@ -85,14 +91,6 @@ function updateScrollDirection() {
   }
   previousScrollY = currentScrollY;
   update();
-}
-
-function updateVideo() {
-  videoFrame = 0;
-  if (!duration || video.readyState < 2 || video.seeking) return;
-
-  const difference = targetTime - video.currentTime;
-  if (Math.abs(difference) >= 1 / 30) video.currentTime = targetTime;
 }
 
 addEventListener("scroll", updateScrollDirection, { passive: true });
