@@ -76,6 +76,8 @@ function update() {
     if (rect.top < innerHeight * .55) active = section;
   });
   navLinks.forEach((link) => link.classList.toggle("active", link.getAttribute("href") === "#" + active.id));
+
+  if (location.hash) history.replaceState(null, "", location.pathname);
 }
 
 function updateScrollDirection() {
