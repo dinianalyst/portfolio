@@ -1,5 +1,6 @@
 const progressBar = document.getElementById("progressBar");
 const video = document.getElementById("film");
+
 const rotatingText = document.getElementById("rotatingText");
 const sections = [...document.querySelectorAll(".panel")];
 const navLinks = [...document.querySelectorAll("nav a")];
@@ -107,6 +108,33 @@ const revealObserver = new IntersectionObserver((entries) => {
 }, { threshold: .2 });
 
 sections.forEach((section) => revealObserver.observe(section));
+
+// Stats counter animation
+function animateCount(el, target, decimals, suffix) {
+  const duration = 1400;
+  const start = performance.now();
+  (function tick(now) {
+    const p = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - p, 4);
+    const val = eased * target;
+    el.textContent = (decimals ? val.toFixed(decimals) : Math.floor(val)) + suffix;
+    if (p < 1) requestAnimationFrame(tick);
+  })(start);
+}
+const statsObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (!entry.isIntersecting) return;
+    entry.target.querySelectorAll(".stats strong").forEach((el) => {
+      const raw = el.textContent.trim();
+      const num = parseFloat(raw);
+      const suffix = raw.replace(/[\d.]/g, "");
+      const decimals = raw.includes(".") ? raw.split(".")[1].replace(/\D/g,"").length : 0;
+      if (!isNaN(num) && !prefersReducedMotion) animateCount(el, num, decimals, suffix);
+    });
+    statsObserver.unobserve(entry.target);
+  });
+}, { threshold: .5 });
+document.querySelectorAll(".about").forEach((el) => statsObserver.observe(el));
 
 const menu = document.getElementById("menu");
 const navigation = document.querySelector("nav");
